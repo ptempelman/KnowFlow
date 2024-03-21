@@ -1,0 +1,28 @@
+image: node:latest
+
+stages:
+  - install
+  - validate
+
+install_dependencies:
+  stage: install
+  script:
+    - npm install
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+typecheck:
+  stage: validate
+  script:
+    - npm run typecheck
+  dependencies:
+    - install_dependencies
+
+lint:
+  stage: validate
+  script:
+    - npm run lint
+  dependencies:
+    - install_dependencies
