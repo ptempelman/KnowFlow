@@ -4,6 +4,9 @@ stages:
   - install
   - validate
 
+variables:
+  DATABASE_URL: "https://example.com"
+
 install_dependencies:
   stage: install
   script:
@@ -16,6 +19,7 @@ install_dependencies:
 typecheck:
   stage: validate
   script:
+    - echo $CUSTOM_ENV_VARIABLE
     - npm run typecheck
   dependencies:
     - install_dependencies
@@ -23,6 +27,7 @@ typecheck:
 lint:
   stage: validate
   script:
+    - echo $CUSTOM_ENV_VARIABLE
     - npm run lint
   dependencies:
     - install_dependencies
