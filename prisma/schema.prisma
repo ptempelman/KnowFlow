@@ -18,3 +18,88 @@ model Post {
 
     @@index([name])
 }
+
+model Organization {
+    id        String             @id @default(cuid())
+    name      String
+    wikis     Wiki[]
+    users     OrganizationUser[]
+    createdAt DateTime           @default(now())
+    updatedAt DateTime           @updatedAt
+}
+
+model User {
+    id             String             @id @default(cuid())
+    email          String             @unique
+    name           String?
+    organizations  OrganizationUser[]
+    userStatistics UserStatistics[]
+    createdAt      DateTime           @default(now())
+    updatedAt      DateTime           @updatedAt
+    UserResponse   UserResponse[]
+}
+
+model OrganizationUser {
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId String
+    user           User         @relation(fields: [userId], references: [id])
+    userId         String
+    role           Role
+
+    @@id([organizationId, userId])
+}
+
+enum Role {
+    ADMIN
+    MANAGER
+    MEMBER
+}
+
+model Wiki {
+    id            Int            @id @default(autoincrement())
+    title         String
+    content       String         @db.LongText
+    quizzes       Quiz[]
+    organizations Organization[]
+    createdAt     DateTime       @default(now())
+    updatedAt     DateTime       @updatedAt
+}
+
+model Quiz {
+    id        Int        @id @default(autoincrement())
+    wikiId    Int
+    wiki      Wiki       @relation(fields: [wikiId], references: [id])
+    questions Question[]
+    createdAt DateTime   @default(now())
+    updatedAt DateTime   @updatedAt
+}
+
+model Question {
+    id        Int            @id @default(autoincrement())
+    question  String
+    answer    String
+    quizzes   Quiz[]
+    responses UserResponse[]
+    createdAt DateTime       @default(now())
+    updatedAt DateTime       @updatedAt
+}
+
+model UserResponse {
+    id         Int      @id @default(autoincrement())
+    questionId Int
+    question   Question @relation(fields: [questionId], references: [id])
+    userId     String
+    user       User     @relation(fields: [userId], references: [id])
+    isCorrect  Boolean
+    createdAt  DateTime @default(now())
+}
+
+model UserStatistics {
+    id             Int      @id @default(autoincrement())
+    userId         String
+    user           User     @relation(fields: [userId], references: [id])
+    quizzesTaken   Int      @default(0)
+    questionsRight Int      @default(0)
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+}

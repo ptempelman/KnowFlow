@@ -1,3 +1,4 @@
+import { ClerkProvider } from '@clerk/nextjs';
 import { type AppType } from "next/app";
 import { Inter } from "next/font/google";
 
@@ -11,9 +12,11 @@ const inter = Inter({
 });
 const MyApp: AppType = ({ Component, pageProps }) => {
   return (
-    <main className={`font-sans ${inter.variable}`}>
-      <Component {...pageProps} />
-    </main>
+    <ClerkProvider {...pageProps}>
+      <main className={`font-sans ${inter.variable}`}>
+        <Component {...pageProps} />
+      </main>
+    </ClerkProvider>
   );
 };
 
