@@ -2,24 +2,40 @@ import { useUser } from "@clerk/nextjs";
 import { useCallback, useState } from "react";
 import { api } from "~/utils/api";
 import { parsePDF } from "../pages/api/parsePDF";
+import WikiContainer from "./wikiContainer";
 
 
 export default function TopBar() {
     const { isLoaded: userLoaded, isSignedIn, user } = useUser();
 
     const [filenames, setFilenames] = useState<string[]>([]);
+    const [files, setFiles] = useState<File[]>([]);
+
     const [dropCount, setDropCount] = useState(0);
     const [wikiName, setWikiName] = useState('BestCompany');
     const [wikiId, setWikiId] = useState(0);
+    const [dataStr, setDataStr] = useState('');
 
     const { mutate: createWiki } = api.wiki.createWiki.useMutation({
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
             setWikiId(data.id);
+
+            for (const file of files) {
+                const text = await parsePDF(file);
+                createDocText({ wikiId: data.id, text: text, title: file.name });
+            }
         }
-
     });
-    const { mutate: createDocText } = api.wiki.createDocText.useMutation();
 
+
+    const { mutate: createDocText } = api.wiki.createDocText.useMutation(
+        {
+            onSuccess: (data) => {
+                console.log("doc text created!", data.content);
+                console.log("with wiki id!", data.wikiId);
+            }
+        }
+    );
 
     const handleDragOver = useCallback((event: React.DragEvent<HTMLDivElement>) => {
         event.preventDefault();
@@ -30,28 +46,39 @@ export default function TopBar() {
         event.preventDefault();
         event.stopPropagation();
 
-        if (dropCount === 0) {
-            createWiki({ name: wikiName + ' Wiki', content: '' });
-        }
-
-        setDropCount(dropCount + 1);
-
-        const files = event.dataTransfer.files;
-        if (files.length > 0) {
-            for (const file of files) {
-                if (file) { // Ensure file is not undefined before calling parsePdf
-                    try {
-                        setFilenames((prev) => [...prev, file.name]);
-                        const text = await parsePDF(file);
-                        createDocText({ wikiId: wikiId, text });
-
-                    } catch (error) {
-                        console.error('Error parsing PDF:', error);
-                    }
+        const droppedFiles = Array.from(event.dataTransfer.files);
+        if (droppedFiles.length > 0) {
+            setFiles(droppedFiles); // Update files state with the dropped files.
+            setFilenames(droppedFiles.map((file) => file.name)); // Update filenames state with the dropped files' names.
+            if (dropCount === 0) {
+                createWiki({ name: wikiName + ' Wiki', content: '' });
+            } else {
+                for (const file of files) {
+                    const text = await parsePDF(file);
+                    createDocText({ wikiId, text: text, title: file.name });
                 }
             }
+
+            setDropCount(dropCount + 1); // Update drop count.
         }
-    }, []);
+    }, [createWiki, createDocText, dropCount, wikiName, wikiId, files]);
+
+    const { mutate: updateWiki } = api.wiki.updateWiki.useMutation();
+
+    const { mutate: generateWiki } = api.wiki.generateWiki.useMutation(
+        {
+            onSuccess: (data: string) => {
+                updateWiki({ id: wikiId, name: wikiName, content: data });
+                console.log("gpt response", data);
+                setDataStr(data);
+            }
+        }
+    );
+
+    const handleGenerateWiki = useCallback(() => {
+        generateWiki({ wikiId: wikiId });
+    }, [wikiId]);
+
 
     return (
         <>
@@ -67,8 +94,8 @@ export default function TopBar() {
                 ))}
             </div>
 
-            <button className="mt-5 bg-green-600 rounded-lg text-white p-4 hover:bg-green-700 shadow-lg transition-colors duration-300">Generate</button>
-            <div>Wiki container</div>
+            <button onClick={handleGenerateWiki} className="mt-5 bg-green-600 rounded-lg text-white p-4 hover:bg-green-700 shadow-lg transition-colors duration-300">Generate</button>
+            <WikiContainer dataStr={dataStr} />
         </>
 
     );
