@@ -1,7 +1,8 @@
 import { postRouter } from "~/server/api/routers/post";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
-import { wikiRouter } from "./routers/wiki";
+import { organizationRouter } from "./routers/organization";
 import { userRouter } from "./routers/user";
+import { wikiRouter } from "./routers/wiki";
 
 /**
  * This is the primary router for your server.
@@ -12,6 +13,7 @@ export const appRouter = createTRPCRouter({
   post: postRouter,
   wiki: wikiRouter,
   user: userRouter,
+  organization: organizationRouter,
 });
 
 // export type definition of API
