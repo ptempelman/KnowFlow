@@ -38,8 +38,7 @@ export default function TopBar() {
 
         const files = event.dataTransfer.files;
         if (files.length > 0) {
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
+            for (let file of files) {
                 if (file) { // Ensure file is not undefined before calling parsePdf
                     try {
                         setFilenames((prev) => [...prev, file.name]);
