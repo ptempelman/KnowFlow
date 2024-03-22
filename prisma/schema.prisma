@@ -78,6 +78,7 @@ model Question {
     id        Int            @id @default(autoincrement())
     question  String
     answer    String
+    type      String // MCQ, True/False, Fill in the blanks, Matching
     quizzes   Quiz[]
     responses UserResponse[]
     createdAt DateTime       @default(now())
