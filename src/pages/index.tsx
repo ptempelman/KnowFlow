@@ -1,7 +1,6 @@
-import { useUser } from "@clerk/nextjs";
+import { SignInButton, useUser } from "@clerk/nextjs";
 import Head from "next/head";
-import TopBar from "~/components/topBar";
-import WikiGenerator from "~/components/wikiGenerator";
+import { useRouter } from "next/router";
 
 import { api } from "~/utils/api";
 
@@ -11,7 +10,9 @@ export default function Home() {
   api.user.createUser.useQuery({ id: user?.id, email: user?.primaryEmailAddress?.emailAddress ?? null, name: user?.fullName });
 
   const hello = api.post.hello.useQuery({ text: "from tRPC" });
+  const router = useRouter();
 
+  if (isSignedIn) router.push('/dash');
 
   return (
     <>
@@ -21,12 +22,20 @@ export default function Home() {
         <meta name="description" content="KnowFlow, manage employee knowledge using artificial intelligence" />
         <link rel="icon" href="/favicon.ico" />
       </Head >
-      <TopBar />
-      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-black to-[#15162c]">
-        {/* <button className="h-12 w-32 bg-black" onClick={() => createWiki({ name: "Sample Wiki new one!", content: "Does this work? Yes!" })} > Click the button </button> */}
-        <h1 className="text-3xl font-bold text-white">Welcome {user?.fullName}</h1>
-        <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 ">
-          <WikiGenerator></WikiGenerator>
+      <main className="h-screen bg-[#3477F6]">
+        <div className="flex">
+          <div className="w-3/6 ml-20 mt-44">
+            <div className="mb-16">
+              <p className="text-white text-7xl font-bold">Smart learning.</p> <p className="text-white text-7xl font-bold">Smarter teams.</p> </div>
+            <div className="text-white text-3xl"> Transforming <strong>organizational data</strong> into <strong>intelligent learning</strong>, allowing contributors to move quickly and <strong>meet the demands</strong> of future work. </div>
+            <SignInButton>
+              <button onClick={() => router.push('/dash')} className="bg-white text-blue-600 text-2xl font-bold rounded-lg px-4 py-2 mt-8 hover:bg-black hover:text-white transition">Get Started</button>
+            </SignInButton>
+          </div>
+          <div className="w-1/6"></div>
+          <div className="w-2/6">
+            <img src="iphone_app.png" alt="Iphone Display" className="absolute bottom-0 right-16 z-0 w-4/12" />
+          </div>
         </div>
       </main>
     </>
