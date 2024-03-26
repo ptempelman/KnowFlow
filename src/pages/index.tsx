@@ -12,7 +12,9 @@ export default function Home() {
   const hello = api.post.hello.useQuery({ text: "from tRPC" });
   const router = useRouter();
 
-  if (isSignedIn) router.push('/dash');
+  if (isSignedIn) {
+    void router.push('/dash')
+  };
 
   return (
     <>
