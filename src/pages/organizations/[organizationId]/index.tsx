@@ -29,7 +29,8 @@ export default function OrganizationWikiPage() {
     const normalizedOrganizationId = Array.isArray(organizationId) ? organizationId[0] : organizationId;
 
     const { data, error, isLoading } = api.organization.getOrganizationName.useQuery(
-        { organizationId: normalizedOrganizationId as string },
+        //:27  Error: Use a ! assertion to more succinctly remove null and undefined from the type.  @typescript-eslint/non-nullable-type-assertion-style
+        { organizationId: normalizedOrganizationId } as { organizationId: string },
         {
             enabled: !!normalizedOrganizationId,
         }

@@ -25,7 +25,7 @@ export default function Home() {
                     <div className="w-3/6 ml-20 mt-44">
                         <div className="mb-16">
                             <p className="text-white text-7xl font-bold">Thank you</p></div>
-                        <div className="text-white text-3xl"> <strong>Thank you </strong> for signing up and working with us to <strong> revolutionize knowledge management </strong> and foster <strong> continuous learning </strong> within organizations. We're excited to have you on board and <strong> will inform you </strong>  the moment we  <strong>  go live. </strong>  </div >
+                        <div className="text-white text-3xl"> <strong>Thank you </strong> for signing up and working with us to <strong> revolutionize knowledge management </strong> and foster <strong> continuous learning </strong> within organizations. We&apos;re excited to have you on board and <strong> will inform you </strong>  the moment we  <strong>  go live. </strong>  </div >
                     </div >
                     <div className="w-1/6"></div>
                     <div className="w-2/6">
