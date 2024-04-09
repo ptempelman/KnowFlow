@@ -1,19 +1,7 @@
 import Head from "next/head";
-import { useRouter } from "next/router";
 
-import { api } from "~/utils/api";
 
 export default function Home() {
-
-    // const { isLoaded: userLoaded, isSignedIn, user } = useUser();
-    // api.user.createUser.useQuery({ id: user?.id, email: user?.primaryEmailAddress?.emailAddress ?? null, name: user?.fullName });
-
-    const hello = api.post.hello.useQuery({ text: "from tRPC" });
-    const router = useRouter();
-
-    // if (isSignedIn) {
-    //     void router.push('/dash')
-    // };
 
     return (
         <>

@@ -57,7 +57,7 @@ enum Role {
 }
 
 model Wiki {
-    id            Int            @id @default(autoincrement())
+    id            String         @id @default(cuid())
     title         String
     content       String         @db.LongText
     modules       Module[]
@@ -68,8 +68,8 @@ model Wiki {
 }
 
 model DocText {
-    id        Int      @id @default(autoincrement())
-    wikiId    Int
+    id        String   @id @default(cuid())
+    wikiId    String
     wiki      Wiki     @relation(fields: [wikiId], references: [id])
     title     String
     content   String   @db.LongText
@@ -78,8 +78,8 @@ model DocText {
 }
 
 model Module {
-    id               Int        @id @default(autoincrement())
-    wikiId           Int
+    id               String     @id @default(cuid())
+    wikiId           String
     wiki             Wiki       @relation(fields: [wikiId], references: [id])
     questions        Question[]
     completedByUsers User[]     @relation("UserCompletedModules")
@@ -88,7 +88,7 @@ model Module {
 }
 
 model Question {
-    id              Int              @id @default(autoincrement())
+    id              String           @id @default(cuid())
     question        String
     answer          String
     explanation     String
@@ -109,8 +109,8 @@ enum QuestionType {
 }
 
 model UserResponse {
-    id         Int      @id @default(autoincrement())
-    questionId Int
+    id         String   @id @default(cuid())
+    questionId String
     question   Question @relation(fields: [questionId], references: [id])
     userId     String
     user       User     @relation(fields: [userId], references: [id])
@@ -119,7 +119,7 @@ model UserResponse {
 }
 
 model QuestionRating {
-    questionId Int
+    questionId String
     userId     String
     like       Boolean
     Question   Question @relation(fields: [questionId], references: [id])

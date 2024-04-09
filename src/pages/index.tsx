@@ -9,7 +9,6 @@ export default function Home() {
   const { isLoaded: userLoaded, isSignedIn, user } = useUser();
   api.user.createUser.useQuery({ id: user?.id, email: user?.primaryEmailAddress?.emailAddress ?? null, name: user?.fullName });
 
-  const hello = api.post.hello.useQuery({ text: "from tRPC" });
   const router = useRouter();
 
   if (isSignedIn && user.primaryEmailAddress && ["tempelmanphilip@gmail.com"].includes(user.primaryEmailAddress.emailAddress)) {
@@ -24,7 +23,6 @@ export default function Home() {
     <>
       <Head>
         <title>KnowFlow</title>
-        {/* <UserButton /> */}
         <meta name="description" content="KnowFlow, manage employee knowledge using artificial intelligence" />
         <link rel="icon" href="/favicon.ico" />
       </Head >

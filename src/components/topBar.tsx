@@ -17,7 +17,8 @@ export default function TopBar() {
                 <div className="flex gap-8 mt-1 ml-8">
                     <h1 onClick={() => router.push('/wiki')} className="text-md font-semibold cursor-pointer hover:text-blue-500">Wiki</h1>
                     <h1 onClick={() => router.push('/learn')} className="text-md font-semibold cursor-pointer hover:text-blue-500">Learn</h1>
-                    <h1 onClick={() => router.push('/flow')} className="text-md font-semibold cursor-pointer hover:text-blue-500">Flow</h1>
+                    <h1 onClick={() => router.push('/organizations')} className="text-md font-semibold cursor-pointer hover:text-blue-500">Organizations</h1>
+
                 </div>
             </div>
 

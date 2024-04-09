@@ -30,7 +30,7 @@ interface OpenAIResponse {
     }>;
 }
 
-async function getDocTexts(ctx: Context, wikiId: number): Promise<string> {
+async function getDocTexts(ctx: Context, wikiId: string): Promise<string> {
     const docTexts = await ctx.db.docText.findMany({
         where: { wikiId }
     });
@@ -57,7 +57,7 @@ export const wikiRouter = createTRPCRouter({
         }),
 
     updateWiki: publicProcedure
-        .input(z.object({ id: z.number(), name: z.string().min(1), content: z.string().min(1) }))
+        .input(z.object({ id: z.string(), name: z.string().min(1), content: z.string().min(1) }))
         .mutation(async ({ ctx, input }) => {
             const wiki = await ctx.db.wiki.update({
                 where: { id: input.id },
@@ -70,7 +70,7 @@ export const wikiRouter = createTRPCRouter({
         }),
 
     getWikiContent: publicProcedure
-        .input(z.object({ id: z.number() }))
+        .input(z.object({ id: z.string() }))
         .query(async ({ ctx, input }) => {
             const wiki = await ctx.db.wiki.findUnique({
                 where: { id: input.id }
@@ -79,7 +79,7 @@ export const wikiRouter = createTRPCRouter({
         }),
 
     createDocText: publicProcedure
-        .input(z.object({ wikiId: z.number(), text: z.string().min(1), title: z.string().min(1) }))
+        .input(z.object({ wikiId: z.string(), text: z.string().min(1), title: z.string().min(1) }))
         .mutation(async ({ ctx, input }) => {
             const docText = await ctx.db.docText.create({
                 data: {
@@ -92,17 +92,16 @@ export const wikiRouter = createTRPCRouter({
         }),
 
     getDocTextsFromWiki: publicProcedure
-        .input(z.object({ wikiId: z.number() }))
+        .input(z.object({ wikiId: z.string() }))
         .query(async ({ ctx, input }) => {
             return await getDocTexts(ctx, input.wikiId);
         }),
 
     generateWiki: publicProcedure
-        .input(z.object({ wikiId: z.number() }))
+        .input(z.object({ wikiId: z.string() }))
         .mutation(async ({ ctx, input }) => {
             const prompt = `Below, you will see the contents of many PDF documents. From those, extract all the factual information. Include information that could be useful for other employees to learn, keeping more information in is better. Structure and return information in a .json format, where you use only the following keys: "header", "content" (under header), "subheader", and "paragraph" (under subheader), so do NOT create any keys for documents, just group content from all documents in the way you think is best. The JSON structure should be an array of objects, each with its own header and content. For paragraphs, do NOT create lists, just a long string please.`;
             const allText = await getDocTexts(ctx, input.wikiId);
-            console.log("here2", allText);
 
             const response = await axios.post<OpenAIResponse>(
                 'https://api.openai.com/v1/chat/completions',
@@ -120,4 +119,5 @@ export const wikiRouter = createTRPCRouter({
 
             return response.data.choices[0].message.content;
         }),
+
 });
