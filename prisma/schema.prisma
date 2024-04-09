@@ -29,14 +29,15 @@ model Organization {
 }
 
 model User {
-    id             String             @id @default(cuid())
-    email          String             @unique
-    name           String?
-    organizations  OrganizationUser[]
-    userStatistics UserStatistics[]
-    createdAt      DateTime           @default(now())
-    updatedAt      DateTime           @updatedAt
-    UserResponse   UserResponse[]
+    id                String             @id @default(cuid())
+    email             String             @unique
+    name              String?
+    organizations     OrganizationUser[]
+    createdAt         DateTime           @default(now())
+    updatedAt         DateTime           @updatedAt
+    UserResponse      UserResponse[]
+    answeredQuestions Question[]         @relation("UserAnsweredQuestions")
+    completedModules  Module[]           @relation("UserCompletedModules")
 }
 
 model OrganizationUser {
@@ -59,7 +60,7 @@ model Wiki {
     id            Int            @id @default(autoincrement())
     title         String
     content       String         @db.LongText
-    quizzes       Quiz[]
+    modules       Module[]
     organizations Organization[]
     createdAt     DateTime       @default(now())
     updatedAt     DateTime       @updatedAt
@@ -76,24 +77,35 @@ model DocText {
     updatedAt DateTime @updatedAt
 }
 
-model Quiz {
-    id        Int        @id @default(autoincrement())
-    wikiId    Int
-    wiki      Wiki       @relation(fields: [wikiId], references: [id])
-    questions Question[]
-    createdAt DateTime   @default(now())
-    updatedAt DateTime   @updatedAt
+model Module {
+    id               Int        @id @default(autoincrement())
+    wikiId           Int
+    wiki             Wiki       @relation(fields: [wikiId], references: [id])
+    questions        Question[]
+    completedByUsers User[]     @relation("UserCompletedModules")
+    createdAt        DateTime   @default(now())
+    updatedAt        DateTime   @updatedAt
 }
 
 model Question {
-    id        Int            @id @default(autoincrement())
-    question  String
-    answer    String
-    type      String // MCQ, True/False, Fill in the blanks, Matching
-    quizzes   Quiz[]
-    responses UserResponse[]
-    createdAt DateTime       @default(now())
-    updatedAt DateTime       @updatedAt
+    id              Int              @id @default(autoincrement())
+    question        String
+    answer          String
+    explanation     String
+    type            QuestionType
+    originPath      String
+    modules         Module[]
+    responses       UserResponse[]
+    ratings         QuestionRating[]
+    answeredByUsers User[]           @relation("UserAnsweredQuestions")
+    createdAt       DateTime         @default(now())
+    updatedAt       DateTime         @updatedAt
+}
+
+enum QuestionType {
+    MCQ
+    True_False
+    Fill_in_the_blanks
 }
 
 model UserResponse {
@@ -106,12 +118,24 @@ model UserResponse {
     createdAt  DateTime @default(now())
 }
 
-model UserStatistics {
-    id             Int      @id @default(autoincrement())
-    userId         String
-    user           User     @relation(fields: [userId], references: [id])
-    quizzesTaken   Int      @default(0)
-    questionsRight Int      @default(0)
-    createdAt      DateTime @default(now())
-    updatedAt      DateTime @updatedAt
+model QuestionRating {
+    questionId Int
+    userId     String
+    like       Boolean
+    Question   Question @relation(fields: [questionId], references: [id])
+
+    @@id([questionId, userId])
 }
+
+// wiki should be this:
+// module1: 
+// header11: 
+//     subheader1:
+//         sentence1:
+//             KXJKFDJAKD 
+//         sentence2:
+//             LOREM IPSUM
+//         sentence3:
+//             LOREM IPSUM
+
+//     header1:subheader1:paragraph1:sentence3    question

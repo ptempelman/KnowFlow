@@ -11,6 +11,8 @@ const inter = Inter({
   variable: "--font-sans",
 });
 const MyApp: AppType = ({ Component, pageProps }) => {
+
+
   return (
     <ClerkProvider {...pageProps}>
       <main className={`font-sans ${inter.variable}`}>
