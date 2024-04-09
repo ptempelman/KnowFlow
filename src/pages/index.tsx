@@ -12,8 +12,12 @@ export default function Home() {
   const hello = api.post.hello.useQuery({ text: "from tRPC" });
   const router = useRouter();
 
-  if (isSignedIn) {
+  if (isSignedIn && user.primaryEmailAddress && ["tempelmanphilip@gmail.com"].includes(user.primaryEmailAddress.emailAddress)) {
     void router.push('/dash')
+  }
+
+  if (isSignedIn) {
+    void router.push('/thanks')
   };
 
   return (
