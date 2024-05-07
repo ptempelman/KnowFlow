@@ -79,6 +79,8 @@ model DocText {
 
 model Module {
     id               String     @id @default(cuid())
+    title            String
+    description      String
     wikiId           String
     wiki             Wiki       @relation(fields: [wikiId], references: [id])
     questions        Question[]
@@ -89,9 +91,9 @@ model Module {
 
 model Question {
     id              String           @id @default(cuid())
-    question        String
+    question        String           @db.LongText
     answer          String
-    explanation     String
+    explanation     String           @db.LongText
     type            QuestionType
     originPath      String
     modules         Module[]
@@ -131,11 +133,11 @@ model QuestionRating {
 // module1: 
 // header11: 
 //     subheader1:
-//         sentence1:
+//         paragraph1:
 //             KXJKFDJAKD 
-//         sentence2:
+//         paragraph2:
 //             LOREM IPSUM
 //         sentence3:
 //             LOREM IPSUM
 
-//     header1:subheader1:paragraph1:sentence3    question
+//     header1:subheader1:paragraph1    question

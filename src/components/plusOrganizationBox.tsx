@@ -2,7 +2,7 @@ import { useUser } from '@clerk/nextjs';
 import { useState } from 'react';
 import { api } from '~/utils/api';
 
-export default function OrganizationBox() {
+export default function OrganizationBox({ refetchOrganizations }: { refetchOrganizations: () => void }) {
     const { isLoaded: userLoaded, isSignedIn, user } = useUser();
 
 
@@ -12,6 +12,7 @@ export default function OrganizationBox() {
     const { mutate: createOrganization } = api.organization.createOrganization.useMutation({
         onSuccess: async (data) => {
             console.log("Organization created!", data.id);
+            refetchOrganizations();
         }
     });
 
@@ -51,10 +52,14 @@ export default function OrganizationBox() {
 
             ) : (
                 <button
-                    className="h-64 w-64 bg-black hover:bg-gray-800 text-white flex justify-center items-center font-bold transition duration-150 ease-in-out"
+                    className="h-64 w-64 bg-blue-500 border rounded-lg hover:bg-gray-800 text-white flex justify-center items-center font-bold transition duration-150 ease-in-out"
                     onClick={handlePlusClick}
                 >
-                    <div className="text-4xl">+</div>
+                    <div>
+                        <div className="text-xl">Add new organization</div>
+                        <div className="text-4xl">+</div>
+                    </div>
+                    
                 </button>
             )}
         </div>

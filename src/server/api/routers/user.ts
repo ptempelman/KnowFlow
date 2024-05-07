@@ -72,18 +72,9 @@ export const userRouter = createTRPCRouter({
             return organizationUser;
         }),
 
-    getUserStatistics: publicProcedure
-        .input(z.object({ organizationId: z.string(), userId: z.string() }))
-        .query(async ({ ctx, input }) => {
-            const userStatistics = await ctx.db.userStatistics.findFirst({
-                where: { userId: input.userId },
-            });
-
-            return userStatistics;
-        }),
 
     createUserResponse: publicProcedure
-        .input(z.object({ userId: z.string(), questionId: z.number(), givenAnswer: z.string() }))
+        .input(z.object({ userId: z.string(), questionId: z.string(), givenAnswer: z.string() }))
         .mutation(async ({ ctx, input }) => {
 
             const question = await ctx.db.question.findUnique({
@@ -111,6 +102,15 @@ export const userRouter = createTRPCRouter({
             return userResponse;
         }),
 
+        deleteUser: publicProcedure
+        .input(z.object({ userId: z.string() }))
+        .mutation(async ({ ctx, input }) => {{
+                const deletedUser = await ctx.db.user.delete({
+                    where: { id: input.userId },
+                });
+                return { message: "User deleted successfully", deletedUser };
+            }
+        }),
 
 
 });

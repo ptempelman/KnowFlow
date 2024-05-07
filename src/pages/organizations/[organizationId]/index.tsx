@@ -9,13 +9,6 @@ import WikiBox from "~/components/wikiBox";
 
 import { api } from "~/utils/api";
 
-interface OrganizationNameResponse {
-    name: string;
-}
-
-interface ApiError {
-    message: string;
-}
 
 export default function OrganizationWikiPage() {
 
@@ -24,19 +17,11 @@ export default function OrganizationWikiPage() {
 
     const [organizationName, setOrganizationName] = useState<string | null>(null);
     const router = useRouter();
-    const { organizationId } = router.query;
+    const { organizationId } = router.query as { organizationId: string };
 
-    const normalizedOrganizationId = Array.isArray(organizationId) ? organizationId[0] : organizationId;
+    const { data, error, isLoading } = api.organization.getOrganizationName.useQuery({ organizationId: organizationId });
 
-    const { data, error, isLoading } = api.organization.getOrganizationName.useQuery(
-        //:27  Error: Use a ! assertion to more succinctly remove null and undefined from the type.  @typescript-eslint/non-nullable-type-assertion-style
-        { organizationId: normalizedOrganizationId } as { organizationId: string },
-        {
-            enabled: !!normalizedOrganizationId,
-        }
-    );
-
-    const wikis = api.organization.getWikis.useQuery({ organizationId: normalizedOrganizationId });
+    const wikis = api.organization.getWikis.useQuery({ organizationId: organizationId });
 
     useEffect(() => {
         if (data) {
@@ -58,13 +43,16 @@ export default function OrganizationWikiPage() {
             <TopBar />
             <main className="min-h-screen flex justify-center">
                 <div className="w-5/6">
-                    <h1 className="text-3xl font-bold text-black ml-4 mt-4">{organizationName} wikis</h1>
+                    <h1 className="text-3xl font-bold text-black ml-4 mt-10"><span className="text-3xl font-bold text-blue-500">{organizationName}</span></h1>
+                    <div className="w-5/6 h-0.5 bg-gray-400 ml-4 my-4"></div>
+
+                    <h1 className="text-xl font-bold text-black ml-4 mt-4">Wikis in organization <span className="text-xl font-bold text-blue-500">{organizationName}</span> </h1>
                     <div className="h-1/2 w-full">
-                        <div className="container flex flex-row items-center justify-start gap-12 px-4 py-16 overflow-x-auto">
+                        <div className="container flex flex-row items-center justify-start gap-12 px-4 py-10 overflow-x-auto">
                             {wikis.data?.map((wiki: Wiki) => (
-                                <WikiBox key={wiki.id} content={wiki.content} wikiId={wiki.id} />
+                                <WikiBox key={wiki.id} title={wiki.title} content={wiki.content} wikiId={wiki.id} />
                             ))}
-                            <PlusWikiBox />
+                            <PlusWikiBox organizationId={organizationId} />
                         </div>
                     </div>
                 </div>

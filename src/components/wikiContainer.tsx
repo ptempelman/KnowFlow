@@ -1,5 +1,4 @@
 // WikiContainer.tsx
-import React from 'react';
 
 interface ContentItem {
     header?: string;
@@ -8,49 +7,39 @@ interface ContentItem {
     paragraph?: string;
 }
 
-interface WikiContainerProps {
-    dataStr: string;
-}
+// export function parseJsonString(jsonString: string | null): ContentItem | ContentItem[] | null {
+//     if (!jsonString) return null; // Return null if no JSON string was provided
 
-const WikiContainer: React.FC<WikiContainerProps> = ({ dataStr }) => {
-    function extractAndParseJson(inputString: string): ContentItem | ContentItem[] | null {
-        let startIndex = -1;
-        let endIndex = -1;
-        const bracketStack: string[] = [];
+//     try {
+//         return JSON.parse(jsonString) as ContentItem | ContentItem[];
+//     } catch (error) {
+//         console.error("Error parsing JSON string: ", error);
+//         return null;
+//     }
+// }
 
-        // Scan the string to find the outermost JSON structure
-        for (let i = 0; i < inputString.length; i++) {
-            const char = inputString[i];
+export function parseJsonString(jsonString: string | null): ContentItem[] | null {
+    if (!jsonString) return null;
 
-            if (char === '{' || char === '[') {
-                bracketStack.push(char);
-                if (startIndex === -1) {
-                    startIndex = i; // Mark the start of the potential JSON structure
-                }
-            } else if ((char === '}' && bracketStack[bracketStack.length - 1] === '{') ||
-                (char === ']' && bracketStack[bracketStack.length - 1] === '[')) {
-                bracketStack.pop();
-                if (bracketStack.length === 0) {
-                    endIndex = i; // Mark the end of the JSON structure
-                    break; // Stop, as we've found the outermost JSON
-                }
-            }
+    try {
+        let obj = JSON.parse(jsonString);
+        // Ensure the parsed object is always returned as an array
+        if (!Array.isArray(obj)) {
+            obj = [obj];  // Wrap the object in an array if it isn't one already
         }
-
-        // If we've found what appears to be a JSON structure, attempt to parse it
-        if (startIndex !== -1 && endIndex !== -1) {
-            const jsonString = inputString.substring(startIndex, endIndex + 1);
-            try {
-                return JSON.parse(jsonString) as ContentItem | ContentItem[];
-            } catch (error) {
-                console.error("Error parsing extracted JSON: ", error);
-            }
-        }
-
+        return obj as ContentItem[];
+    } catch (error) {
+        console.error("Error parsing JSON string: ", error);
         return null;
     }
+}
+
+
+const WikiContainer = ({ wikiContent }: { wikiContent: string }) => {
+    console.log("wiki container loaded with: ", wikiContent);
 
     const sanitizeHTML = (text: string): string => {
+        if (!text) return '';
         return text
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
@@ -59,30 +48,45 @@ const WikiContainer: React.FC<WikiContainerProps> = ({ dataStr }) => {
             .replace(/'/g, '&#39;');
     };
 
-    const renderContent = (data: ContentItem): JSX.Element => {
+    type ContentItem = {
+        title?: string;
+        content?: ContentItem | ContentItem[] | string[];
+    };
+
+    const renderContent = (data: ContentItem | null, level = 0): JSX.Element => {
         if (!data) return <></>;
 
-        if (data.header) {
+        if (level === 0 && data.title) {
             return (
-                <div key={data.header} className="mb-4 text-white">
-                    <h1 className="text-2xl font-bold mb-2">{sanitizeHTML(data.header)}</h1>
-                    {data.content?.map((item, index) => (
-                        <React.Fragment key={`${data.header}-${index}`}>{renderContent(item)}</React.Fragment>
-                    ))}
+                <div key={data.title} className="mb-4 text-white">
+                    <h1 className="text-2xl font-bold mb-2">{sanitizeHTML(data.title)}</h1>
+                    {data.content && renderContent(data.content as ContentItem, level + 1)}
                 </div>
             );
-        } else if (data.subheader) {
+        }
+
+        if (typeof data === 'object') {
             return (
-                <div key={data.subheader} className="mb-4 text-white">
-                    <h2 className="text-xl font-semibold mb-2">{sanitizeHTML(data.subheader)}</h2>
-                    {data.paragraph && <p className="text-white bg-gray-800 p-2">{sanitizeHTML(data.paragraph)}</p>}
-                </div>
+                <>
+                    {Object.entries(data as Record<string, ContentItem>).map(([key, value]: [string, ContentItem]) => (
+                        <div key={key} className="mb-4 text-black">
+                            <h2 className={`text-${level === 1 ? 'xl' : 'lg'} font-${level === 1 ? 'bold' : 'semibold'} ${level === 1 ? 'text-black' : 'text-blue-500'} mb-2`}>{sanitizeHTML(value.title ?? '')}</h2>
+                            {Array.isArray(value.content) ? (
+                                (value.content as string[]).map((paragraph: string, idx: number) => (
+                                    <p key={`${key}-${idx}`} className="text-black bg-gray-100 p-2">{sanitizeHTML(paragraph)}</p>
+                                ))
+                            ) : (
+                                renderContent(value, level + 1)
+                            )}
+                        </div>
+                    ))}
+                </>
             );
         }
         return <></>;
     };
 
-    const jsonData: ContentItem | ContentItem[] | null = extractAndParseJson(dataStr);
+    const jsonData: ContentItem | ContentItem[] | null = parseJsonString(wikiContent);
     console.log("PARSED JSON", jsonData)
 
     const renderData = () => {
@@ -91,16 +95,10 @@ const WikiContainer: React.FC<WikiContainerProps> = ({ dataStr }) => {
         }
 
         // Check if jsonData is an array and render accordingly
-        if (Array.isArray(jsonData)) {
-            return jsonData.map((item, index) => renderContent(item));
-        }
-
-        // If jsonData is not an array but an object, render the single item
         if (typeof jsonData === 'object' && jsonData !== null) {
-            return renderContent(jsonData);
+            return renderContent(jsonData as ContentItem);
         }
 
-        // Handle unexpected jsonData formats
         return <p>Invalid content format.</p>;
     };
 
